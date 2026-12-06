@@ -1,8 +1,8 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# Tiny Tapeout Hardware Calculator
 
-- [Read the documentation for project](docs/info.md)
+The GF180 calculator takes two 4-bit operands and returns an 8-bit result. Try the [carry-chain experiment](test/README.md) on a laptop or see the [operation and pin reference](docs/info.md).
 
 ## What is Tiny Tapeout?
 

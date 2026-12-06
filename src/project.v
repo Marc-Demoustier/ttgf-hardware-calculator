@@ -5,7 +5,7 @@
 
 `default_nettype none
 
-module tt_um_example (
+module tt_um_marc_demoustier_calculator (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
     input  wire [7:0] uio_in,   // IOs: Input path
@@ -16,12 +16,46 @@ module tt_um_example (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
-  assign uio_out = 0;
-  assign uio_oe  = 0;
+  localparam [1:0] ADD = 2'b00, SUB = 2'b01, MUL = 2'b10, DIV = 2'b11;
 
-  // List all unused inputs to prevent warnings
-  wire _unused = &{ena, clk, rst_n, 1'b0};
+  wire [3:0] a = ui_in[3:0];
+  wire [3:0] b = ui_in[7:4];
+  wire [1:0] op = uio_in[1:0];
+
+  // Four full adders. Watch carry[4:0] in the RTL waveform.
+  wire [3:0] propagate = a ^ b;
+  reg [4:0] carry;
+  reg [3:0] sum;
+  integer bit_index;
+  always @* begin
+    carry[0] = 1'b0;
+    for (bit_index = 0; bit_index < 4; bit_index = bit_index + 1) begin
+      sum[bit_index] = propagate[bit_index] ^ carry[bit_index];
+      carry[bit_index + 1] = (a[bit_index] & b[bit_index]) |
+                            (propagate[bit_index] & carry[bit_index]);
+    end
+  end
+
+  wire [7:0] difference = {4'b0, a} - {4'b0, b};
+  wire [7:0] product = a * b;
+  wire zero_divisor = (b == 4'b0);
+  wire [3:0] quotient = zero_divisor ? 4'b0 : a / b;
+
+  reg [7:0] result;
+  always @* begin
+    case (op)
+      ADD: result = {3'b0, carry[4], sum};
+      SUB: result = difference;
+      MUL: result = product;
+      DIV: result = {4'b0, quotient};
+      default: result = 8'b0;
+    endcase
+  end
+
+  assign uo_out  = result;
+  assign uio_out = {5'b0, (op == DIV) & zero_divisor, 2'b0};
+  assign uio_oe  = 8'b0000_0100;
+
+  wire _unused = &{ena, clk, rst_n, uio_in[7:2], 1'b0};
 
 endmodule

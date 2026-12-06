@@ -1,47 +1,26 @@
-# Sample testbench for a Tiny Tapeout project
+# Carry-chain experiment
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+Open the latest `test` run under GitHub Actions, download the `test-results` artifact, and open `tb.fst` in Surfer or GTKWave. In the RTL waveform, expand `tb.user_project` and add `a`, `b`, `carry`, `sum`, and `uo_out` to the view.
 
-## Setting up
+The first few microseconds contain three additions after an initial zero vector. Predict the carry bits before looking at the trace.
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
+| Inputs | `carry[4:0]` | `uo_out` |
+| --- | --- | --- |
+| 8 + 9 | `10000` | 17 |
+| 7 + 1 | `01110` | 8 |
+| 15 + 1 | `11110` | 16 |
 
-## How to run
+`carry[0]` starts at zero. `carry[4]` is the carry out of the fourth stage. RTL simulation shows the settled logic values at each stimulus time. Gate propagation delays require a timing simulation.
 
-To run the RTL simulation:
+## Run locally
 
-```sh
-make -B
-```
-
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
-
-Then run:
+With Icarus Verilog installed, run these commands from the repository root. Use a Python environment with the packages in `test/requirements.txt` installed.
 
 ```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
+cd test
+make
+python -m cocotb_tools.check_results results.xml
 surfer tb.fst
 ```
+
+For GTKWave, run `gtkwave tb.fst tb.gtkw`. To run the same tests against the synthesized design, copy the gate-level Verilog to `test/gate_level_netlist.v`, set `PDK_ROOT`, and run `make GATES=yes` from `test`.
