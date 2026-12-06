@@ -1,20 +1,7 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+The initial design uses the Tiny Tapeout template's combinational adder to verify the GF180 build. It adds the unsigned bytes on `ui_in` and `uio_in` and drives the low eight bits of the sum on `uo_out`. All eight bidirectional pins are configured as inputs.
 
 ## How to test
 
-Explain how to use your project
-
-## External hardware
-
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+Drive `ui_in` with `20` and `uio_in` with `30`. After the inputs settle, check that `uo_out` is `50`. The included cocotb test checks the same example.
